@@ -16,8 +16,8 @@ apt:
   security:
     - arches: [amd64, i386]
       uri: "http://security.debian.org/debian-security"
-  http_proxy: "http://10.30.0.11:3128"
-  https_proxy: "http://10.30.0.11:3128"
+  http_proxy: "http://proxy-001.local.floriangubler.ch:3128"
+  https_proxy: "http://proxy-001.local.floriangubler.ch:3128"
 
 # Users and groups
 users:
@@ -57,19 +57,19 @@ ssh:
 
 # Boot commands for proxy environment variables
 bootcmd:
-  - echo "http_proxy=http://10.30.0.11:3128" >> /etc/environment
-  - echo "https_proxy=http://10.30.0.11:3128" >> /etc/environment
-  - echo "HTTP_PROXY=http://10.30.0.11:3128" >> /etc/environment
-  - echo "HTTPS_PROXY=http://10.30.0.11:3128" >> /etc/environment
-  - echo "no_proxy=localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16" >> /etc/environment
+  - echo "http_proxy=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "https_proxy=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "HTTP_PROXY=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "HTTPS_PROXY=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "no_proxy=localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.local.floriangubler.ch" >> /etc/environment
 
 # Run commands to set up NAT rules and apply network config
 runcmd:
   - systemctl enable qemu-guest-agent
   - systemctl start qemu-guest-agent
   # Configure git proxy (git does NOT automatically use http_proxy environment variables)
-  - git config --global http.proxy http://10.30.0.11:3128
-  - git config --global https.proxy http://10.30.0.11:3128
+  - git config --global http.proxy http://proxy-001.local.floriangubler.ch:3128
+  - git config --global https.proxy http://proxy-001.local.floriangubler.ch:3128
 
   # ===== Network Forwarding and NAT Rules =====
 

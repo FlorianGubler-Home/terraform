@@ -1,0 +1,86 @@
+#cloud-config
+hostname: ${hostname}
+preserve_hostname: false
+timezone: Europe/Zurich
+
+apt:
+  preserve_sources_list: true
+  http_proxy: "http://10.30.0.11:3128"
+  https_proxy: "http://10.30.0.11:3128"
+
+users:
+  - name: debian
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    groups: sudo
+    shell: /bin/bash
+    lock_passwd: false
+    plain_text_passwd: "${vm_password}"
+    ssh_authorized_keys:
+      - "${ssh_public_key}"
+
+package_update: true
+packages:
+  - dnsmasq
+  - nftables
+  - qemu-guest-agent
+
+write_files:
+  - path: /etc/dnsmasq.d/infra.conf
+    permissions: '0644'
+    content: |
+      listen-address=10.30.0.12
+      bind-interfaces
+      no-resolv
+      no-hosts
+      server=8.8.8.8
+      server=8.8.4.4
+      host-record=dns-001.local.floriangubler.ch,10.30.0.12
+      host-record=proxy-001.local.floriangubler.ch,10.30.0.11
+      host-record=firewall-001.local.floriangubler.ch,10.30.0.1
+      host-record=jump-001.local.floriangubler.ch,10.30.0.10
+      host-record=inframgmt-001.local.floriangubler.ch,10.30.0.20
+      host-record=kube-dev-master-001.local.floriangubler.ch,10.10.0.101
+      host-record=kube-dev-worker-001.local.floriangubler.ch,10.10.0.102
+      host-record=mgmt-dev-001.local.floriangubler.ch,10.10.0.100
+      host-record=kube-prod-master-001.local.floriangubler.ch,10.20.0.201
+      host-record=kube-prod-worker-001.local.floriangubler.ch,10.20.0.202
+      host-record=mgmt-prod-001.local.floriangubler.ch,10.20.0.200
+      host-record=argocd.dev.local.floriangubler.ch,10.10.0.240
+      host-record=grafana.dev.local.floriangubler.ch,10.10.0.240
+      host-record=prometheus.dev.local.floriangubler.ch,10.10.0.240
+      host-record=argocd.local.floriangubler.ch,10.20.0.240
+      host-record=grafana.local.floriangubler.ch,10.20.0.240
+      host-record=prometheus.local.floriangubler.ch,10.20.0.240
+  - path: /etc/nftables.conf
+    permissions: '0644'
+    content: |
+      #!/usr/sbin/nft -f
+      flush ruleset
+      table inet filter {
+        chain input {
+          type filter hook input priority 0; policy drop;
+          iifname "lo" accept
+          ct state established,related accept
+          iifname "ens19" ip saddr 10.30.0.0/24 tcp dport { 22, 53 } accept
+          iifname "ens19" ip saddr 10.30.0.0/24 udp dport 53 accept
+          iifname "ens19" ip saddr 10.30.0.0/24 ip protocol icmp accept
+        }
+        chain forward {
+          type filter hook forward priority 0; policy drop;
+        }
+        chain output {
+          type filter hook output priority 0; policy drop;
+          oifname "lo" accept
+          ct state established,related accept
+          ip daddr { 8.8.8.8, 8.8.4.4 } udp dport 53 accept
+          ip daddr { 8.8.8.8, 8.8.4.4 } tcp dport 53 accept
+          oifname "ens19" ip daddr 10.30.0.11 tcp dport 3128 accept
+        }
+      }
+
+runcmd:
+  - dnsmasq --test
+  - systemctl enable --now nftables
+  - systemctl enable --now qemu-guest-agent
+  - systemctl enable dnsmasq
+  - systemctl restart dnsmasq

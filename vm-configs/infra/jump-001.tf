@@ -24,5 +24,5 @@ module "jump_vm" {
 
   pm_node = var.pm_node
 
-  depends_on = [module.proxy_vm]
+  depends_on = [module.dns_vm]
 }

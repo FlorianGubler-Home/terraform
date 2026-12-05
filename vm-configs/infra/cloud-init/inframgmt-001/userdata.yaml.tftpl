@@ -16,8 +16,8 @@ apt:
   security:
     - arches: [amd64, i386]
       uri: "http://security.debian.org/debian-security"
-  http_proxy: "http://10.30.0.11:3128"
-  https_proxy: "http://10.30.0.11:3128"
+  http_proxy: "http://proxy-001.local.floriangubler.ch:3128"
+  https_proxy: "http://proxy-001.local.floriangubler.ch:3128"
 
 # Users and groups
 users:
@@ -67,11 +67,11 @@ ssh:
 
 # Boot commands for proxy environment variables
 bootcmd:
-  - echo "http_proxy=http://10.30.0.11:3128" >> /etc/environment
-  - echo "https_proxy=http://10.30.0.11:3128" >> /etc/environment
-  - echo "HTTP_PROXY=http://10.30.0.11:3128" >> /etc/environment
-  - echo "HTTPS_PROXY=http://10.30.0.11:3128" >> /etc/environment
-  - echo "no_proxy=localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16" >> /etc/environment
+  - echo "http_proxy=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "https_proxy=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "HTTP_PROXY=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "HTTPS_PROXY=http://proxy-001.local.floriangubler.ch:3128" >> /etc/environment
+  - echo "no_proxy=localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.local.floriangubler.ch" >> /etc/environment
 
 # Create ansible user for running playbooks
 # This allows running ansible commands as 'ansible' user with SSH keys
@@ -144,8 +144,8 @@ runcmd:
   - systemctl start qemu-guest-agent
 
   # Configure git proxy
-  - git config --global http.proxy http://10.30.0.11:3128
-  - git config --global https.proxy http://10.30.0.11:3128
+  - git config --global http.proxy http://proxy-001.local.floriangubler.ch:3128
+  - git config --global https.proxy http://proxy-001.local.floriangubler.ch:3128
 
   # Install Terraform
   - wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
