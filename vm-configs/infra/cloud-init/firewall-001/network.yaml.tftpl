@@ -4,6 +4,18 @@ ethernets:
 %{ for idx, device in vm_network_devices ~}
   # Interface ${idx + 1} (${device.bridge} network)
   ens${18 + idx}:
+%{ if device.bridge == "vmbr0" ~}
+    addresses:
+      - ${device.ip}/24
+    routes:
+      - to: default
+        via: 192.168.1.1
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    link-local: []
+    optional: true
+%{ else ~}
 %{ if device.ip != null ~}
     addresses:
       - ${device.ip}/24
@@ -15,5 +27,6 @@ ethernets:
     dhcp4: false
 %{ else ~}
     dhcp4: true
+%{ endif ~}
 %{ endif ~}
 %{ endfor ~}

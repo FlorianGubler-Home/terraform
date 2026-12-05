@@ -127,18 +127,50 @@ runcmd:
   - iptables -A FORWARD -i ens20 -o ens19 -p tcp --dport 53 -j ACCEPT
   - iptables -A FORWARD -i ens20 -o ens19 -p icmp -j ACCEPT
 
+  # ===== CLOUDFLARE TUNNEL EGRESS (ens21) =====
+  # Only the documented global tunnel endpoints are accepted by this chain.
+  - iptables -N CLOUDFLARE-TUNNEL
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.167 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.67 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.57 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.107 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.27 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.7 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.227 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.47 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.37 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.192.77 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.13 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.193 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.33 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.233 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.53 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.63 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.113 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.73 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.43 -j ACCEPT
+  - iptables -A CLOUDFLARE-TUNNEL -d 198.41.200.23 -j ACCEPT
+
+  - iptables -A FORWARD -i ens18 -o ens21 -s 10.10.0.101,10.10.0.102 -p tcp --dport 7844 -j CLOUDFLARE-TUNNEL
+  - iptables -A FORWARD -i ens18 -o ens21 -s 10.10.0.101,10.10.0.102 -p udp --dport 7844 -j CLOUDFLARE-TUNNEL
+  - iptables -A FORWARD -i ens19 -o ens21 -s 10.20.0.201,10.20.0.202 -p tcp --dport 7844 -j CLOUDFLARE-TUNNEL
+  - iptables -A FORWARD -i ens19 -o ens21 -s 10.20.0.201,10.20.0.202 -p udp --dport 7844 -j CLOUDFLARE-TUNNEL
+  - iptables -A FORWARD -i ens21 -o ens18 -m state --state ESTABLISHED,RELATED -j ACCEPT
+  - iptables -A FORWARD -i ens21 -o ens19 -m state --state ESTABLISHED,RELATED -j ACCEPT
+
   # ===== NAT RULES =====
   # Masquerade traffic from dev/prod zones going out (for external connectivity via proxy)
   - iptables -t nat -A POSTROUTING -o ens18 -j MASQUERADE
   - iptables -t nat -A POSTROUTING -o ens19 -j MASQUERADE
   - iptables -t nat -A POSTROUTING -o ens20 -j MASQUERADE
+  - iptables -t nat -A POSTROUTING -o ens21 -s 10.10.0.101,10.10.0.102,10.20.0.201,10.20.0.202 -j MASQUERADE
 
-  # ===== DEFAULT DROP POLICY (implicit) =====
-  # Deny all other forwarding (default policy handles this)
+  # Default deny forwarding on all interfaces.
+  - iptables -P FORWARD DROP
+  - ip6tables -P FORWARD DROP
 
   # Persist iptables rules across reboots
   - netfilter-persistent save
 
 # Final message
 final_message: "Firewall booted successfully. Instance uptime: $UPTIME seconds"
-

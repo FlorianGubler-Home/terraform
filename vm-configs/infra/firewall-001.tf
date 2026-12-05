@@ -22,6 +22,10 @@ module "firewall_vm" {
     {
       bridge = "infra"
       ip     = "10.30.0.1"
+    },
+    {
+      bridge = "vmbr0"
+      ip     = "192.168.1.34"
     }
   ]
   ssh_public_key = var.ssh_public_key
