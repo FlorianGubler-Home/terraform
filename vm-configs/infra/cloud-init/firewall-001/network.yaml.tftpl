@@ -10,6 +10,7 @@ ethernets:
 %{ if device.bridge == "infra" ~}
     nameservers:
       addresses: [10.30.0.12]
+      search: ["~local.floriangubler.ch"]
 %{ endif ~}
     dhcp4: false
 %{ else ~}

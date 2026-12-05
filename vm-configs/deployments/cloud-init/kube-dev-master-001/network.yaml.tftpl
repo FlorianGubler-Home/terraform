@@ -10,7 +10,7 @@ ethernets:
     gateway4: 10.10.0.1
     nameservers:
       addresses: [10.30.0.12]
-      search: [local]
+      search: [local, "~local.floriangubler.ch"]
     dhcp4: false
 %{ else ~}
     dhcp4: true

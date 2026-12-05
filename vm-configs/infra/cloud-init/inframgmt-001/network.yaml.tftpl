@@ -16,6 +16,7 @@ ethernets:
       - ${vm_network_devices[1].ip}/24
     nameservers:
       addresses: [10.30.0.12]
+      search: ["~local.floriangubler.ch"]
     dhcp4: false
     routes:
       - to: 10.30.0.0/24
