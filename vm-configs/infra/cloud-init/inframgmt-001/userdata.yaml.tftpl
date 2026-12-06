@@ -83,6 +83,19 @@ write_files:
     content: |
       ${ansible_vault_password}
 
+  # Semaphore project export
+  - path: /var/lib/semaphore/semaphore-project.json
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${semaphore_project_backup}
+
+  - path: /var/lib/semaphore/ssh-key.json
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${semaphore_ssh_key_json}
+
   # Semaphore configuration
   - path: /etc/semaphore/config.json
     owner: root:root
@@ -124,7 +137,7 @@ write_files:
       Type=simple
       User=semaphore
       WorkingDirectory=/var/lib/semaphore
-      ExecStart=/usr/bin/semaphore service --config /etc/semaphore/config.json
+      ExecStart=/bin/sh -c 'SEMAPHORE_PROJECT_SSH_KEY="$$(cat /var/lib/semaphore/ssh-key.json)" || exit 1; export SEMAPHORE_PROJECT_SSH_KEY; exec /usr/bin/semaphore service --config /etc/semaphore/config.json'
       Restart=always
       RestartSec=10
       Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
@@ -175,16 +188,15 @@ runcmd:
   - cd /tmp && wget https://github.com/semaphoreui/semaphore/releases/download/v${semaphore_version}/semaphore_${semaphore_version}_linux_amd64.deb
   - dpkg -i /tmp/semaphore_${semaphore_version}_linux_amd64.deb
 
-  # Run database migration
-  - sudo -u semaphore /usr/bin/semaphore migrate --config /etc/semaphore/config.json
-
-  # Create admin user
-  - sudo -u semaphore /usr/bin/semaphore user add --email "admin@flo-home.local" --name "Admin User" --login "admin" --password "${semaphore_admin_password}" --admin --config /etc/semaphore/config.json 2>/dev/null || true
-
-  # Enable and start Semaphore service
-  - systemctl daemon-reload
-  - systemctl enable semaphore
-  - systemctl start semaphore
+  # Initialize the database and import the project before starting Semaphore
+  - |
+    set -e
+    sudo -u semaphore /usr/bin/semaphore migrate --config /etc/semaphore/config.json
+    sudo -u semaphore /usr/bin/semaphore user add --email "admin@flo-home.local" --name "Admin User" --login "admin" --password "${semaphore_admin_password}" --admin --config /etc/semaphore/config.json
+    sudo -u semaphore /usr/bin/semaphore project import --file /var/lib/semaphore/semaphore-project.json --config /etc/semaphore/config.json
+    systemctl daemon-reload
+    systemctl enable semaphore
+    systemctl start semaphore
 
 # Final message
 final_message: "Ansible control node booted successfully. Instance uptime: $UPTIME seconds"

@@ -38,6 +38,12 @@ variable "semaphore_db_password" {
   description = "Semaphore database user password"
 }
 
+variable "semaphore_ssh_private_key" {
+  type        = string
+  sensitive   = true
+  description = "Unencrypted SSH private key for the imported Semaphore project"
+}
+
 variable "ansible_vault_password" {
   type        = string
   sensitive   = true

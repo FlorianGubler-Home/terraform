@@ -45,6 +45,8 @@ module "ansible_vm" {
     semaphore_cookie_hash            = base64encode(random_password.semaphore_cookie_hash.result)
     semaphore_cookie_encryption      = base64encode(random_password.semaphore_cookie_encryption.result)
     semaphore_access_key_encryption  = base64encode(random_password.semaphore_access_key_encryption.result)
+    semaphore_project_backup         = filebase64("${path.root}/vm-configs/infra/cloud-init/inframgmt-001/semaphore-project.json")
+    semaphore_ssh_key_json           = base64encode(jsonencode({ login = "", passphrase = "", private_key = var.semaphore_ssh_private_key }))
     ansible_vault_password           = var.ansible_vault_password
   }
 

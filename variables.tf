@@ -34,6 +34,17 @@ variable "semaphore_db_password" {
   description = "Semaphore database user password"
 }
 
+variable "semaphore_ssh_private_key" {
+  type        = string
+  sensitive   = true
+  description = "Unencrypted SSH private key for the imported Semaphore project"
+
+  validation {
+    condition     = length(trimspace(var.semaphore_ssh_private_key)) > 0
+    error_message = "The Semaphore SSH private key must not be empty."
+  }
+}
+
 variable "ansible_vault_password" {
   type        = string
   sensitive   = true

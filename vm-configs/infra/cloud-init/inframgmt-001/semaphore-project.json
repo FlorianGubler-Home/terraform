@@ -1,0 +1,132 @@
+{
+  "environments": [
+    {
+      "env": "{}",
+      "json": "{}",
+      "name": "Empty"
+    }
+  ],
+  "integration_aliases": [],
+  "integrations": [],
+  "inventories": [
+    {
+      "inventory": "inventory.ini",
+      "name": "Flo@Home",
+      "ssh_key": "SSH Key",
+      "type": "file"
+    }
+  ],
+  "keys": [
+    {
+      "name": "SSH Key",
+      "owner": "",
+      "source_storage_key": "SEMAPHORE_PROJECT_SSH_KEY",
+      "source_storage_type": "env",
+      "type": "ssh"
+    }
+  ],
+  "meta": {
+    "alert": false,
+    "max_parallel_tasks": 0,
+    "name": "Flo@Home",
+    "type": ""
+  },
+  "repositories": [
+    {
+      "git_branch": "main",
+      "git_url": "https://github.com/FlorianGubler-Home/ansible",
+      "name": "Flo@Home",
+      "ssh_key": "SSH Key"
+    }
+  ],
+  "roles": [],
+  "schedules": [],
+  "secret_storages": [],
+  "templates": [
+    {
+      "allow_override_args_in_task": false,
+      "allow_override_branch_in_task": false,
+      "allow_parallel_tasks": false,
+      "app": "ansible",
+      "arguments": "[]",
+      "autorun": false,
+      "environment": "Empty",
+      "inventory": "Flo@Home",
+      "name": "Github Runner Setup",
+      "playbook": "playbooks/github-runner-setup.yml",
+      "repository": "Flo@Home",
+      "roles": [],
+      "suppress_success_alerts": false,
+      "survey_vars": [
+        {
+          "default_value": "",
+          "description": "",
+          "name": "env_group",
+          "required": true,
+          "title": "Environment",
+          "type": "enum",
+          "values": [
+            {
+              "name": "Development",
+              "value": "dev"
+            },
+            {
+              "name": "Production",
+              "value": "prod"
+            }
+          ]
+        }
+      ],
+      "task_params": {},
+      "type": "",
+      "vaults": []
+    },
+    {
+      "allow_override_args_in_task": false,
+      "allow_override_branch_in_task": false,
+      "allow_parallel_tasks": false,
+      "app": "ansible",
+      "arguments": "[]",
+      "autorun": false,
+      "environment": "Empty",
+      "inventory": "Flo@Home",
+      "name": "K8S Setup",
+      "playbook": "playbooks/k8s-setup.yml",
+      "repository": "Flo@Home",
+      "roles": [],
+      "suppress_success_alerts": false,
+      "survey_vars": [
+        {
+          "default_value": "",
+          "description": "",
+          "name": "env_group",
+          "required": true,
+          "title": "Environment",
+          "type": "enum",
+          "values": [
+            {
+              "name": "Development",
+              "value": "dev"
+            },
+            {
+              "name": "Production",
+              "value": "prod"
+            }
+          ]
+        }
+      ],
+      "task_params": {},
+      "type": "",
+      "vaults": []
+    }
+  ],
+  "views": [
+    {
+      "hidden": false,
+      "position": 0,
+      "sort_reverse": false,
+      "title": "All",
+      "type": "all"
+    }
+  ]
+}

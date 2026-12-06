@@ -59,6 +59,21 @@ The bootstrap process requires a **Proxmox host** and a **management machine** (
    ansible-playbook playbooks/site.yml
    ```
 
+### Semaphore project import
+
+On first boot, `inframgmt-001` imports
+`vm-configs/infra/cloud-init/inframgmt-001/semaphore-project.json` after creating
+the Semaphore admin user. Use a Semaphore version that supports
+`semaphore project import --file`, the backup format, and environment-backed
+access keys. Set the required sensitive `semaphore_ssh_private_key` Terraform
+variable to an unencrypted private key for the imported `SSH Key` entry. The
+key must authorize the target hosts; the SSH login is determined by the
+inventory. The service reads the key from a mode-0600 file into its environment.
+Terraform state, the Proxmox cloud-init snippet, and the VM's cloud-init data
+also contain the private key; protect access to all of them. Do not add secrets
+to the tracked export. Changing the export or key updates cloud-init data but
+does not re-import or update the key on an already initialized VM.
+
 ## Key Components
 
 - **Terraform**: Provisions VMs on Proxmox
@@ -69,4 +84,3 @@ The bootstrap process requires a **Proxmox host** and a **management machine** (
 - **Prometheus & Grafana**: Monitoring and visualization
 
 For detailed setup instructions, start with **[docs/bootstrap-setup.md](docs/bootstrap-setup.md)**.
-
