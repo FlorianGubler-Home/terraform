@@ -1,3 +1,9 @@
+variable "vm_base_image_url" {
+  type = string
+  description = "URL of the base image to be used for the VMs"
+  default = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2"
+}
+
 variable "pm_api_token_secret" {
   type        = string
   sensitive   = true

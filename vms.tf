@@ -1,13 +1,12 @@
 ##########################
 # Download Cloud Images to Proxmox Storage
 ##########################
-
 resource "proxmox_virtual_environment_download_file" "vm_ci_base_image" {
   node_name = local.pm_node
   datastore_id = "local"
 
   content_type = "import"
-  url = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2"
+  url = var.vm_base_image_url
   file_name = "debian-13-cloud.qcow2"
   overwrite = true # Download image can change as "latest" will be updated and we want to keep it up to date
 }
