@@ -12,10 +12,6 @@ module "proxy_vm" {
   vm_disk_size = 20
   vm_network_devices = [
     {
-      bridge = "vmbr0"
-      ip     = "192.168.1.31"
-    },
-    {
       bridge = "infra"
       ip     = "10.30.0.11"
     }
@@ -23,4 +19,6 @@ module "proxy_vm" {
   ssh_public_key = var.ssh_public_key
 
   pm_node = var.pm_node
+
+  depends_on = [module.firewall_vm]
 }

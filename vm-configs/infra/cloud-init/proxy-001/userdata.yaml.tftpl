@@ -17,6 +17,18 @@ apt:
     - arches: [amd64, i386]
       uri: "http://security.debian.org/debian-security"
 
+# Terraform creates the firewall first, but cloud-init may still be configuring it.
+bootcmd:
+  - |
+    for attempt in $(seq 1 150); do
+      if timeout 2 bash -c 'echo > /dev/tcp/8.8.8.8/53'; then
+        exit 0
+      fi
+      sleep 2
+    done
+    echo "Firewall DNS egress was not ready during proxy bootstrap" >&2
+    exit 1
+
 package_update: true
 package_upgrade: true
 package_reboot_if_required: true

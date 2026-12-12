@@ -10,6 +10,8 @@ ethernets:
     routes:
       - to: default
         via: 192.168.1.1
+    nameservers:
+      addresses: [8.8.8.8, 8.8.4.4]
     dhcp4: false
     dhcp6: false
     accept-ra: false
@@ -19,11 +21,6 @@ ethernets:
 %{ if device.ip != null ~}
     addresses:
       - ${device.ip}/24
-%{ if device.bridge == "infra" ~}
-    nameservers:
-      addresses: [10.30.0.12]
-      search: ["~local.floriangubler.ch"]
-%{ endif ~}
     dhcp4: false
 %{ else ~}
     dhcp4: true

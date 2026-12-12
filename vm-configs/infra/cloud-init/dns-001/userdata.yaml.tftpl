@@ -8,6 +8,17 @@ apt:
   http_proxy: "http://10.30.0.11:3128"
   https_proxy: "http://10.30.0.11:3128"
 
+bootcmd:
+  - |
+    for attempt in $(seq 1 150); do
+      if timeout 2 bash -c 'echo > /dev/tcp/10.30.0.11/3128'; then
+        exit 0
+      fi
+      sleep 2
+    done
+    echo "Proxy was not ready during DNS bootstrap" >&2
+    exit 1
+
 users:
   - name: debian
     sudo: ALL=(ALL) NOPASSWD:ALL
@@ -62,9 +73,9 @@ write_files:
           type filter hook input priority 0; policy drop;
           iifname "lo" accept
           ct state established,related accept
-          iifname "ens19" ip saddr 10.30.0.0/24 tcp dport { 22, 53 } accept
-          iifname "ens19" ip saddr 10.30.0.0/24 udp dport 53 accept
-          iifname "ens19" ip saddr 10.30.0.0/24 ip protocol icmp accept
+          iifname "ens18" ip saddr 10.30.0.0/24 tcp dport { 22, 53 } accept
+          iifname "ens18" ip saddr 10.30.0.0/24 udp dport 53 accept
+          iifname "ens18" ip saddr 10.30.0.0/24 ip protocol icmp accept
         }
         chain forward {
           type filter hook forward priority 0; policy drop;
@@ -75,7 +86,7 @@ write_files:
           ct state established,related accept
           ip daddr { 8.8.8.8, 8.8.4.4 } udp dport 53 accept
           ip daddr { 8.8.8.8, 8.8.4.4 } tcp dport 53 accept
-          oifname "ens19" ip daddr 10.30.0.11 tcp dport 3128 accept
+          oifname "ens18" ip daddr 10.30.0.11 tcp dport 3128 accept
         }
       }
 
