@@ -127,6 +127,13 @@ runcmd:
   - iptables -A FORWARD -i ens20 -o ens19 -p tcp --dport 53 -j ACCEPT
   - iptables -A FORWARD -i ens20 -o ens19 -p icmp -j ACCEPT
 
+  # ===== NAS SMB ACCESS (ens21 / vmbr0) =====
+  # Allow internal zones to reach the NAS without opening SMB to other hosts.
+  - iptables -A FORWARD -i ens18 -o ens21 -s 10.10.0.0/24 -d 192.168.1.21 -p tcp --dport 445 -j ACCEPT
+  - iptables -A FORWARD -i ens19 -o ens21 -s 10.20.0.0/24 -d 192.168.1.21 -p tcp --dport 445 -j ACCEPT
+  - iptables -A FORWARD -i ens20 -o ens21 -s 10.30.0.0/24 -d 192.168.1.21 -p tcp --dport 445 -j ACCEPT
+  - iptables -A FORWARD -i ens21 -o ens20 -s 192.168.1.21 -p tcp --sport 445 -m state --state ESTABLISHED,RELATED -j ACCEPT
+
   # ===== CLOUDFLARE TUNNEL EGRESS (ens21) =====
   # Only the documented global tunnel endpoints are accepted by this chain.
   - iptables -N CLOUDFLARE-TUNNEL
@@ -163,6 +170,8 @@ runcmd:
   - iptables -t nat -A POSTROUTING -o ens18 -j MASQUERADE
   - iptables -t nat -A POSTROUTING -o ens19 -j MASQUERADE
   - iptables -t nat -A POSTROUTING -o ens20 -j MASQUERADE
+  # The NAS returns internal-zone SMB traffic through this firewall.
+  - iptables -t nat -A POSTROUTING -o ens21 -s 10.10.0.0/24,10.20.0.0/24,10.30.0.0/24 -d 192.168.1.21 -p tcp --dport 445 -j MASQUERADE
   - iptables -t nat -A POSTROUTING -o ens21 -s 10.10.0.101,10.10.0.102,10.20.0.201,10.20.0.202 -j MASQUERADE
 
   # Default deny forwarding on all interfaces.
