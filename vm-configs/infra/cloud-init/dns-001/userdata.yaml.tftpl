@@ -40,6 +40,7 @@ write_files:
     permissions: '0644'
     content: |
       listen-address=10.30.0.12
+      listen-address=192.168.1.33
       bind-interfaces
       no-resolv
       no-hosts
@@ -73,9 +74,12 @@ write_files:
           type filter hook input priority 0; policy drop;
           iifname "lo" accept
           ct state established,related accept
-          iifname "ens18" ip saddr 10.30.0.0/24 tcp dport { 22, 53 } accept
-          iifname "ens18" ip saddr 10.30.0.0/24 udp dport 53 accept
-          iifname "ens18" ip saddr 10.30.0.0/24 ip protocol icmp accept
+          iifname "ens19" ip saddr 10.30.0.0/24 tcp dport { 22, 53 } accept
+          iifname "ens19" ip saddr 10.30.0.0/24 udp dport 53 accept
+          iifname "ens19" ip saddr 10.30.0.0/24 ip protocol icmp accept
+          iifname "ens18" ip saddr 192.168.1.0/24 ip daddr 192.168.1.33 tcp dport 53 accept
+          iifname "ens18" ip saddr 192.168.1.0/24 ip daddr 192.168.1.33 udp dport 53 accept
+          iifname "ens18" ip saddr 192.168.1.0/24 ip daddr 192.168.1.33 icmp type echo-request accept
         }
         chain forward {
           type filter hook forward priority 0; policy drop;
@@ -86,7 +90,7 @@ write_files:
           ct state established,related accept
           ip daddr { 8.8.8.8, 8.8.4.4 } udp dport 53 accept
           ip daddr { 8.8.8.8, 8.8.4.4 } tcp dport 53 accept
-          oifname "ens18" ip daddr 10.30.0.11 tcp dport 3128 accept
+          oifname "ens19" ip daddr 10.30.0.11 tcp dport 3128 accept
         }
       }
 
