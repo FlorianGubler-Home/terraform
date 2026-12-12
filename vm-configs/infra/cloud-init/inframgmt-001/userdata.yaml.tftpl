@@ -163,8 +163,8 @@ runcmd:
   - systemctl start qemu-guest-agent
 
   # Configure git proxy
-  - git config --global http.proxy http://proxy-001.local.floriangubler.ch:3128
-  - git config --global https.proxy http://proxy-001.local.floriangubler.ch:3128
+  - git config --system http.proxy http://proxy-001.local.floriangubler.ch:3128
+  - git config --system https.proxy http://proxy-001.local.floriangubler.ch:3128
 
   # Install Terraform
   - wget -O /tmp/hashicorp-archive-key.asc https://apt.releases.hashicorp.com/gpg
