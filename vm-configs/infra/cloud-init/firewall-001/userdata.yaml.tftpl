@@ -79,6 +79,11 @@ runcmd:
   - iptables -A FORWARD -i ens21 -o ens20 -s 192.168.1.0/24 -d 10.30.0.12 -p tcp --dport 53 -j ACCEPT
   - iptables -A FORWARD -i ens21 -o ens20 -s 192.168.1.0/24 -d 10.30.0.12 -p udp --dport 53 -j ACCEPT
 
+  # SSH from the home network to each internal zone.
+  - iptables -A FORWARD -i ens21 -o ens18 -s 192.168.1.0/24 -d 10.10.0.0/24 -p tcp --dport 22 -j ACCEPT
+  - iptables -A FORWARD -i ens21 -o ens19 -s 192.168.1.0/24 -d 10.20.0.0/24 -p tcp --dport 22 -j ACCEPT
+  - iptables -A FORWARD -i ens21 -o ens20 -s 192.168.1.0/24 -d 10.30.0.0/24 -p tcp --dport 22 -j ACCEPT
+
   # Proxy web egress and DNS lookups from the proxy and DNS server.
   - iptables -A FORWARD -i ens20 -o ens21 -s 10.30.0.11 -p tcp -m multiport --dports 80,443 -j ACCEPT
   - iptables -A FORWARD -i ens20 -o ens21 -s 10.30.0.11,10.30.0.12 -d 8.8.8.8,8.8.4.4 -p tcp --dport 53 -j ACCEPT
