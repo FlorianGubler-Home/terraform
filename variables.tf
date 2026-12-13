@@ -68,7 +68,7 @@ variable "authentik_bootstrap_password" {
   description = "Initial Authentik akadmin password."
   sensitive   = true
   validation {
-    condition     = can(regex("^[A-Za-z0-9_-]{20,}$", var.authentik_bootstrap_password))
-    error_message = "Use at least 20 URL-safe random characters."
+    condition     = length(var.authentik_bootstrap_password) >= 20 && !strcontains(var.authentik_bootstrap_password, "\u0000")
+    error_message = "Use at least 20 characters without NUL characters."
   }
 }

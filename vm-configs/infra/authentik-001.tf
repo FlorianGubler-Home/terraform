@@ -67,7 +67,7 @@ module "authentik_vm" {
     env_b64 = base64encode(join("\n", [
       "PG_PASS=${random_password.authentik_postgres_password.result}",
       "AUTHENTIK_SECRET_KEY=${random_password.authentik_secret_key.result}",
-      "AUTHENTIK_BOOTSTRAP_PASSWORD=${var.authentik_bootstrap_password}",
+      "AUTHENTIK_BOOTSTRAP_PASSWORD='${replace(var.authentik_bootstrap_password, "'", "\\'")}'",
       "OIDC_ARGOCD_DEV_SECRET=${random_password.authentik_oidc["argocd-dev"].result}",
       "OIDC_ARGOCD_PROD_SECRET=${random_password.authentik_oidc["argocd-prod"].result}",
       "OIDC_GRAFANA_DEV_SECRET=${random_password.authentik_oidc["grafana-dev"].result}",
