@@ -56,7 +56,14 @@ services:
         condition: service_healthy
     env_file:
       - .env
-    environment: *authentik_environment
+    environment:
+      <<: *authentik_environment
+      HTTP_PROXY: http://10.30.0.11:3128
+      HTTPS_PROXY: http://10.30.0.11:3128
+      NO_PROXY: localhost,127.0.0.1,::1,postgresql,10.30.0.0/24,.local.floriangubler.ch
+      http_proxy: http://10.30.0.11:3128
+      https_proxy: http://10.30.0.11:3128
+      no_proxy: localhost,127.0.0.1,::1,postgresql,10.30.0.0/24,.local.floriangubler.ch
     volumes:
       - ./data:/data
       - ./custom-templates:/templates
