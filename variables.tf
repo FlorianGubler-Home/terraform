@@ -78,3 +78,55 @@ variable "authentik_bootstrap_password" {
     error_message = "Use at least 20 characters without NUL characters."
   }
 }
+
+variable "authentik_api_token" {
+  type        = string
+  description = "Terraform API token, bootstrapped on new Authentik installations."
+  sensitive   = true
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]{32,}$", var.authentik_api_token))
+    error_message = "Use an API token of at least 32 letters, digits, underscores or hyphens."
+  }
+}
+
+variable "authentik_applications" {
+  type = map(object({
+    host          = string
+    callback_path = string
+    oidc_secret   = string
+  }))
+  description = "Terraform-managed Authentik applications keyed by slug."
+  sensitive   = true
+  validation {
+    condition = nonsensitive(
+      length(var.authentik_applications) > 0 &&
+      alltrue([for slug, app in var.authentik_applications :
+        can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", slug)) &&
+        can(regex("^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$", app.host)) &&
+        can(regex("^/[^?#[:space:]]*$", app.callback_path)) &&
+        can(regex("^[A-Za-z0-9_-]{32,}$", app.oidc_secret))
+      ]) &&
+      length(toset([for app in values(var.authentik_applications) : app.oidc_secret])) == length(var.authentik_applications)
+    )
+    error_message = "Applications need lowercase hyphenated slugs, valid hostnames and callback paths, and distinct secrets of at least 32 letters, digits, underscores or hyphens."
+  }
+}
+
+variable "authentik_users" {
+  type = map(object({
+    name   = string
+    email  = string
+    groups = set(string)
+  }))
+  description = "Users keyed by username; groups must already exist in Authentik."
+  default     = {}
+  validation {
+    condition = alltrue([for username, user in var.authentik_users :
+      length(trimspace(username)) > 0 &&
+      length(trimspace(user.name)) > 0 &&
+      can(regex("^[^@[:space:]]+@[^@[:space:]]+$", user.email)) &&
+      alltrue([for group in user.groups : length(trimspace(group)) > 0])
+    ])
+    error_message = "Users require a username, name, email and non-empty group names."
+  }
+}

@@ -59,3 +59,8 @@ variable "authentik_bootstrap_password" {
   type      = string
   sensitive = true
 }
+
+variable "authentik_api_token" {
+  type      = string
+  sensitive = true
+}

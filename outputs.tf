@@ -35,7 +35,7 @@ output "ansible_inventory" {
 
 output "authentik_oidc_secrets" {
   description = "Sensitive Authentik OIDC client secrets for each application and environment."
-  value       = module.infra_vms.authentik_oidc_secrets
+  value       = { for slug, app in var.authentik_applications : slug => app.oidc_secret }
   sensitive   = true
 }
 

@@ -10,6 +10,10 @@ apt:
 
 bootcmd:
   - |
+    if [ ! -e /var/lib/authentik-setup-complete ]; then
+      systemctl mask --now qemu-guest-agent.service
+    fi
+  - |
     for attempt in $(seq 1 150); do
       if timeout 2 bash -c 'echo > /dev/tcp/10.30.0.11/3128'; then
         exit 0
@@ -37,6 +41,8 @@ packages:
   - nginx
   - certbot
   - python3-certbot-dns-cloudflare
+  - curl
+  - jq
 
 write_files:
   - path: /opt/authentik/compose.yml
@@ -49,11 +55,6 @@ write_files:
     permissions: '0600'
     encoding: b64
     content: ${env_b64}
-  - path: /opt/authentik/blueprints/oidc.yml
-    owner: root:root
-    permissions: '0644'
-    encoding: b64
-    content: ${blueprint_b64}
   - path: /etc/letsencrypt/secrets/cloudflare.ini
     owner: root:root
     permissions: '0600'
@@ -87,5 +88,9 @@ write_files:
       systemctl reload nginx
 
 runcmd:
-  - systemctl enable --now qemu-guest-agent
-  - /usr/local/sbin/authentik-setup
+  - |
+    set -e
+    /usr/local/sbin/authentik-setup
+    systemctl unmask qemu-guest-agent.service
+    systemctl enable --now qemu-guest-agent.service
+    touch /var/lib/authentik-setup-complete

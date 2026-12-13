@@ -31,6 +31,7 @@ module "infra_vms" {
   ansible_vault_password = var.ansible_vault_password
   authentik_cloudflare_token = var.authentik_cloudflare_token
   authentik_bootstrap_password = var.authentik_bootstrap_password
+  authentik_api_token = var.authentik_api_token
 
   depends_on = [proxmox_virtual_environment_sdn_applier.sdn_applier]
 }

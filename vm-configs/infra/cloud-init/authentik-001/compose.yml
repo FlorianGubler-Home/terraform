@@ -19,6 +19,12 @@ services:
     command: server
     restart: unless-stopped
     shm_size: 512mb
+    healthcheck:
+      test: ["CMD", "ak", "healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
     depends_on:
       postgresql:
         condition: service_healthy
@@ -39,6 +45,12 @@ services:
     command: worker
     restart: unless-stopped
     shm_size: 512mb
+    healthcheck:
+      test: ["CMD", "ak", "healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
     depends_on:
       postgresql:
         condition: service_healthy
@@ -48,6 +60,5 @@ services:
     volumes:
       - ./data:/data
       - ./custom-templates:/templates
-      - ./blueprints:/blueprints/custom:ro
 volumes:
   database:

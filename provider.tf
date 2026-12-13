@@ -4,7 +4,16 @@ terraform {
       source  = "bpg/proxmox"
       version = "0.98.1"
     }
+    authentik = {
+      source  = "goauthentik/authentik"
+      version = "2026.8.3"
+    }
   }
+}
+
+provider "authentik" {
+  url   = "https://authentik.local.floriangubler.ch"
+  token = var.authentik_api_token
 }
 
 provider "proxmox" {
@@ -18,4 +27,3 @@ provider "proxmox" {
     username = "root"
   }
 }
-

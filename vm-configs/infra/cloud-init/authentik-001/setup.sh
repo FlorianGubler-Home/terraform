@@ -26,4 +26,26 @@ systemctl enable --now nginx certbot.timer
 systemctl reload nginx
 
 cd /opt/authentik
-docker compose up -d --remove-orphans
+docker compose up -d --remove-orphans --wait --wait-timeout 900
+
+token=$(sed -n 's/^AUTHENTIK_BOOTSTRAP_TOKEN=//p' .env)
+if [[ ! "$token" =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
+  echo "Invalid Authentik bootstrap token in /opt/authentik/.env" >&2
+  exit 1
+fi
+
+api="https://authentik.local.floriangubler.ch/api/v3"
+deadline=$((SECONDS + 300))
+for slug in default-provider-authorization-implicit-consent default-provider-invalidation-flow; do
+  while ! curl --fail --silent --show-error --max-time 10 --noproxy '*' \
+    --resolve authentik.local.floriangubler.ch:443:127.0.0.1 \
+    --config <(printf 'header = "Authorization: Bearer %s"\n' "$token") \
+    "$api/flows/instances/?slug=$slug" 2>/dev/null |
+    jq -e --arg slug "$slug" 'any(.results[]; .slug == $slug)' >/dev/null; do
+    if (( SECONDS >= deadline )); then
+      echo "Authentik API or required flow $slug did not become ready; check the bootstrap token and Authentik logs" >&2
+      exit 1
+    fi
+    sleep 5
+  done
+done
