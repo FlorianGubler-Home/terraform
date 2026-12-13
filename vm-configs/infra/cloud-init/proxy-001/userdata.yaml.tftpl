@@ -92,8 +92,8 @@ write_files:
       # Destination: GitHub Action Runner URLs
       acl github_urls dstdomain .github.com .github.io .githubusercontent.com github-cloud.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com .blob.core.windows.net
 
-      # Destination: Allow hashicorp URLs for Terraform and Vault updates
-      acl hashicorp_repos dstdomain .hashicorp.com
+      # Destination: Allow differnt update URLs
+      acl update_repos dstdomain .hashicorp.com .goauthentik.io
 
       # Standard rules
       acl SSL_ports port 443
@@ -108,7 +108,7 @@ write_files:
       http_access allow trusted_networks debian_repos
       http_access allow trusted_networks k8s_repos
       http_access allow trusted_networks github_urls
-      http_access allow trusted_networks hashicorp_repos
+      http_access allow trusted_networks update_repos
 
       # Deny all other access
       http_access deny all
