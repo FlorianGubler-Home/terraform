@@ -33,9 +33,26 @@ output "ansible_inventory" {
   sensitive   = false
 }
 
+output "authentik_oidc_secrets" {
+  description = "Sensitive Authentik OIDC client secrets for each application and environment."
+  value       = module.infra_vms.authentik_oidc_secrets
+  sensitive   = true
+}
+
+output "authentik_secret_key" {
+  description = "Sensitive Authentik secret key."
+  value       = module.infra_vms.authentik_secret_key
+  sensitive   = true
+}
+
+output "authentik_postgres_password" {
+  description = "Sensitive Authentik PostgreSQL password."
+  value       = module.infra_vms.authentik_postgres_password
+  sensitive   = true
+}
+
 # Write inventory file to output directory
 resource "local_file" "ansible_inventory" {
   content  = local.ansible_inventory
   filename = "${path.module}/../ansible/inventory.ini"
 }
-

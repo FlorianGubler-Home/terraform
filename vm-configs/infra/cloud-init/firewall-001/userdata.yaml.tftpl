@@ -90,6 +90,8 @@ runcmd:
   - iptables -A FORWARD -i ens20 -o ens21 -s 10.30.0.11,10.30.0.12 -d 8.8.8.8,8.8.4.4 -p udp --dport 53 -j ACCEPT
 
   # ===== DEV ZONE (ens18) PROXY ENFORCEMENT RULES =====
+  # Authentik is an internal infrastructure service, not an outbound proxy.
+  - iptables -A FORWARD -i ens18 -o ens20 -d 10.30.0.201 -p tcp --dport 443 -j ACCEPT
   # Allow dev zone to reach proxy on port 3128
   - iptables -A FORWARD -i ens18 -o ens20 -p tcp --dport 3128 -j ACCEPT
   - iptables -A FORWARD -i ens18 -o ens20 -p tcp --sport 3128 -m state --state ESTABLISHED,RELATED -j ACCEPT
@@ -108,6 +110,7 @@ runcmd:
   - iptables -A FORWARD -i ens18 -o ens20 -p icmp -j ACCEPT
 
   # ===== PROD ZONE (ens19) PROXY ENFORCEMENT RULES =====
+  - iptables -A FORWARD -i ens19 -o ens20 -d 10.30.0.201 -p tcp --dport 443 -j ACCEPT
   # Allow prod zone to reach proxy on port 3128
   - iptables -A FORWARD -i ens19 -o ens20 -p tcp --dport 3128 -j ACCEPT
   - iptables -A FORWARD -i ens19 -o ens20 -p tcp --sport 3128 -m state --state ESTABLISHED,RELATED -j ACCEPT

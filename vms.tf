@@ -29,6 +29,8 @@ module "infra_vms" {
   semaphore_db_password = var.semaphore_db_password
   semaphore_ssh_private_key = var.semaphore_ssh_private_key
   ansible_vault_password = var.ansible_vault_password
+  authentik_cloudflare_token = var.authentik_cloudflare_token
+  authentik_bootstrap_password = var.authentik_bootstrap_password
 
   depends_on = [proxmox_virtual_environment_sdn_applier.sdn_applier]
 }

@@ -1,0 +1,15 @@
+version: 2
+renderer: networkd
+ethernets:
+  ens18:
+    addresses:
+      - ${vm_network_devices[0].ip}/24
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    nameservers:
+      addresses: [10.30.0.12]
+      search: ["~local.floriangubler.ch", "~."]
+    routes:
+      - to: default
+        via: 10.30.0.1

@@ -1,0 +1,91 @@
+#cloud-config
+hostname: ${hostname}
+preserve_hostname: false
+timezone: Europe/Zurich
+
+apt:
+  preserve_sources_list: true
+  http_proxy: "http://10.30.0.11:3128"
+  https_proxy: "http://10.30.0.11:3128"
+
+bootcmd:
+  - |
+    for attempt in $(seq 1 150); do
+      if timeout 2 bash -c 'echo > /dev/tcp/10.30.0.11/3128'; then
+        exit 0
+      fi
+      sleep 2
+    done
+    echo "Proxy was not ready during Authentik bootstrap" >&2
+    exit 1
+
+users:
+  - name: debian
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    groups: sudo
+    shell: /bin/bash
+    lock_passwd: false
+    plain_text_passwd: "${vm_password}"
+    ssh_authorized_keys:
+      - "${ssh_public_key}"
+
+package_update: true
+packages:
+  - qemu-guest-agent
+  - docker.io
+  - docker-compose
+  - nginx
+  - certbot
+  - python3-certbot-dns-cloudflare
+
+write_files:
+  - path: /opt/authentik/compose.yml
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${compose_b64}
+  - path: /opt/authentik/.env
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${env_b64}
+  - path: /opt/authentik/blueprints/oidc.yml
+    owner: root:root
+    permissions: '0644'
+    encoding: b64
+    content: ${blueprint_b64}
+  - path: /etc/letsencrypt/secrets/cloudflare.ini
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${cloudflare_b64}
+  - path: /etc/nginx/sites-available/authentik
+    owner: root:root
+    permissions: '0644'
+    encoding: b64
+    content: ${nginx_b64}
+  - path: /usr/local/sbin/authentik-setup
+    owner: root:root
+    permissions: '0700'
+    encoding: b64
+    content: ${setup_b64}
+  - path: /etc/systemd/system/docker.service.d/proxy.conf
+    permissions: '0644'
+    content: |
+      [Service]
+      Environment="HTTP_PROXY=http://10.30.0.11:3128" "HTTPS_PROXY=http://10.30.0.11:3128" "NO_PROXY=localhost,127.0.0.1,::1,10.30.0.0/24,.local.floriangubler.ch"
+  - path: /etc/systemd/system/certbot.service.d/proxy.conf
+    permissions: '0644'
+    content: |
+      [Service]
+      Environment="HTTP_PROXY=http://10.30.0.11:3128" "HTTPS_PROXY=http://10.30.0.11:3128" "NO_PROXY=localhost,127.0.0.1,::1,10.30.0.0/24,.local.floriangubler.ch"
+  - path: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      set -eu
+      systemctl reload nginx
+
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - /usr/local/sbin/authentik-setup

@@ -56,3 +56,19 @@ variable "ansible_vault_password" {
   sensitive   = true
   description = "Password used by Ansible to decrypt vaulted variables"
 }
+
+variable "authentik_cloudflare_token" {
+  type        = string
+  description = "Cloudflare DNS-01 API token for the Authentik hostname."
+  sensitive   = true
+}
+
+variable "authentik_bootstrap_password" {
+  type        = string
+  description = "Initial Authentik akadmin password."
+  sensitive   = true
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]{20,}$", var.authentik_bootstrap_password))
+    error_message = "Use at least 20 URL-safe random characters."
+  }
+}

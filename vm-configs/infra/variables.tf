@@ -49,3 +49,13 @@ variable "ansible_vault_password" {
   sensitive   = true
   description = "Password used by Ansible to decrypt vaulted variables"
 }
+
+variable "authentik_cloudflare_token" {
+  type      = string
+  sensitive = true
+}
+
+variable "authentik_bootstrap_password" {
+  type      = string
+  sensitive = true
+}
