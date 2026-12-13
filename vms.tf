@@ -8,7 +8,7 @@ resource "proxmox_virtual_environment_download_file" "vm_ci_base_image" {
   content_type = "import"
   url = var.vm_base_image_url
   file_name = "debian-13-cloud.qcow2"
-  overwrite = true # Download image can change as "latest" will be updated and we want to keep it up to date
+  overwrite = var.overwrite_vm_base_image # Download image can change as "latest" will be updated and we want to keep it up to date
 }
 
 ############################

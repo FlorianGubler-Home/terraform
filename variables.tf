@@ -1,3 +1,9 @@
+variable "overwrite_vm_base_image" {
+  type = bool
+  description = "Whether to overwrite the existing VM base image if it already exists"
+  default = false
+}
+
 variable "vm_base_image_url" {
   type = string
   description = "URL of the base image to be used for the VMs"
