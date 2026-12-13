@@ -40,8 +40,8 @@ data "authentik_certificate_key_pair" "signing" {
 }
 
 resource "authentik_group" "application" {
-  for_each = local.authentik_application_groups
-  name     = each.key
+  for_each   = local.authentik_application_groups
+  name       = each.key
   depends_on = [module.infra_vms]
 }
 
@@ -51,6 +51,7 @@ resource "authentik_provider_oauth2" "application" {
   name               = each.key
   client_id          = "flohome-${each.key}"
   client_secret      = var.authentik_applications[each.key].oidc_secret
+  grant_types        = ["authorization_code", "refresh_token"]
   authorization_flow = data.authentik_flow.authorization.id
   invalidation_flow  = data.authentik_flow.invalidation.id
   property_mappings  = data.authentik_property_mapping_provider_scope.oidc.ids
