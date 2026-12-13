@@ -51,39 +51,12 @@ The API token is bootstrapped only on a fresh Authentik database. For an existin
 
 This configuration assumes these applications and groups do not already exist. If an earlier cloud-init blueprint created them, do not apply without first disabling that blueprint on the running VM and importing its resources into Terraform state; otherwise the blueprint and Terraform would compete. Removing the blueprint from the template does not remove it from an existing VM. Moving away from the original cloud-init changes the Authentik VM's userdata snippet once; inspect the plan carefully for VM replacement before applying. Later application configuration changes do not affect that snippet.
 
-Terraform manages `authentik_users` over the Authentik API after the VM becomes reachable. Application groups are managed by Terraform; any other referenced groups must already exist. Run Terraform with Python 3 where the Authentik hostname resolves and its HTTPS certificate is trusted. Initial installation waits up to 15 minutes for the API and built-in flows; if the provider cannot initialize before the new VM is ready, apply the VM first and then apply the full configuration. Existing users must be imported into Terraform state before adding them to the map; removing an entry **deletes** that user. Users are created without passwords. To let a new user choose one, configure an Authentik recovery flow, create a single-use recovery link in that user's admin page and send it securely; email delivery additionally requires SMTP configuration. Terraform does not reset user passwords.
+Terraform manages `authentik_users` over the Authentik API after the VM becomes reachable. Application groups are managed by Terraform; any other referenced groups must already exist. Run Terraform where the Authentik hostname resolves and its HTTPS certificate is trusted. Cloud-init waits for Compose health checks and authenticated API flow lookups on first boot; provider initialization or planning can still require an infrastructure-first apply followed by the full configuration. Existing users must be imported into Terraform state before adding them to the map; removing an entry **deletes** that user. Users are created without passwords. To let a new user choose one, configure an Authentik recovery flow, create a single-use recovery link in that user's admin page and send it securely; email delivery additionally requires SMTP configuration. Terraform does not reset user passwords.
 
 The input token and bootstrap passwords are stored in Terraform state and the VM's cloud-init snippet; OIDC secrets are stored in state. `sensitive` hides normal display but does not encrypt either. Protect state, snippets, `terraform.tfvars`, VM files and any secret-bearing commands.
 
 ## Seal OIDC client secrets
 
-Install `kubectl`, `kubeseal` and Python 3, and replace the context names below with the actual dev/prod contexts. From `terraform/`, run the following in a trusted shell. It writes four encrypted YAML files and applies them to their respective clusters; the temporary plaintext file is removed on exit.
+For a machine that has `kubectl` and `kubeseal` but no Terraform access, use the interactive sealing procedure in [Authentik](../docs/authentik.md#oidc-clients-and-sealed-secrets). Store the encrypted values in the chart environment files so Argo CD manages them.
 
-```bash
-set -euo pipefail
-umask 077
-tmp_dir=$(mktemp -d)
-trap 'rm -f "$tmp_dir/secret" "$tmp_dir/dev.pem" "$tmp_dir/prod.pem"; rmdir "$tmp_dir"' EXIT
-
-for env in dev prod; do
-  case "$env" in
-    dev) context="REPLACE_WITH_DEV_CONTEXT" ;;
-    prod) context="REPLACE_WITH_PROD_CONTEXT" ;;
-  esac
-  kubeseal --context "$context" --controller-name sealed-secrets-controller \
-    --controller-namespace kube-system --fetch-cert > "$tmp_dir/$env.pem"
-  for app in argocd grafana; do
-    slug="$app-$env"
-    terraform output -json authentik_oidc_secrets |
-      python3 -c 'import json,sys; sys.stdout.write(json.load(sys.stdin)[sys.argv[1]])' "$slug" \
-      > "$tmp_dir/secret"
-    kubectl --context "$context" -n "$app" create secret generic authentik-oidc \
-      --from-file=clientSecret="$tmp_dir/secret" --dry-run=client -o yaml |
-      kubectl label --local -f - app.kubernetes.io/part-of=argocd -o yaml |
-      kubeseal --cert "$tmp_dir/$env.pem" --format yaml > "$slug-sealed.yaml"
-    kubectl --context "$context" apply -f "$slug-sealed.yaml"
-  done
-done
-```
-
-The namespace must exist before applying. The label is required by Argo CD and harmless on the Grafana Secret. Store only the encrypted files in Git; the current application charts do not automatically include these files, so arrange GitOps ownership separately if desired. Enable `sso.enabled` in each chart's environment values only after the Secrets, Authentik groups, network and TLS are working. Test dev first and retain local administrator access.
+The namespace must exist before applying. Use the correct cluster, namespace and Secret name when sealing. Test dev first and retain local administrator access.
