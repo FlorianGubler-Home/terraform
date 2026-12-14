@@ -1,13 +1,13 @@
 variable "overwrite_vm_base_image" {
-  type = bool
+  type        = bool
   description = "Whether to overwrite the existing VM base image if it already exists"
-  default = false
+  default     = false
 }
 
 variable "vm_base_image_url" {
-  type = string
+  type        = string
   description = "URL of the base image to be used for the VMs"
-  default = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2"
+  default     = "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2"
 }
 
 variable "pm_api_token_secret" {
@@ -32,6 +32,7 @@ variable "ssh_public_key" {
 variable "semaphore_version" {
   type        = string
   description = "Semaphore version to install"
+  default     = "2.20.23"
 }
 
 variable "semaphore_admin_password" {
@@ -65,7 +66,7 @@ variable "ansible_vault_password" {
 
 variable "authentik_cloudflare_token" {
   type        = string
-  description = "Cloudflare DNS-01 API token for the Authentik hostname."
+  description = "Cloudflare DNS-01 API token for the Authentik and Semaphore hostnames."
   sensitive   = true
 }
 
@@ -97,6 +98,14 @@ variable "authentik_applications" {
   }))
   description = "Terraform-managed Authentik applications keyed by slug."
   sensitive   = true
+  validation {
+    condition = nonsensitive(try(
+      var.authentik_applications["ansible"].host == "ansible.local.floriangubler.ch" &&
+      var.authentik_applications["ansible"].callback_path == "/api/auth/oidc/authentik/redirect/",
+      false
+    ))
+    error_message = "Include an ansible application with host ansible.local.floriangubler.ch and callback_path /api/auth/oidc/authentik/redirect/."
+  }
   validation {
     condition = nonsensitive(
       length(var.authentik_applications) > 0 &&

@@ -60,6 +60,8 @@ packages:
   - postgresql
   - postgresql-client
   - wget
+  - certbot
+  - python3-certbot-dns-cloudflare
 
 # Configure SSH
 ssh:
@@ -99,29 +101,34 @@ write_files:
   # Semaphore configuration
   - path: /etc/semaphore/config.json
     owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${semaphore_config_b64}
+
+  - path: /etc/letsencrypt/secrets/cloudflare.ini
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${cloudflare_b64}
+
+  - path: /usr/local/sbin/semaphore-setup-tls
+    owner: root:root
+    permissions: '0700'
+    encoding: b64
+    content: ${semaphore_tls_setup_b64}
+
+  - path: /usr/local/sbin/semaphore-deploy-certificate
+    owner: root:root
+    permissions: '0700'
+    encoding: b64
+    content: ${semaphore_cert_hook_b64}
+
+  - path: /etc/systemd/system/certbot.service.d/proxy.conf
+    owner: root:root
     permissions: '0644'
     content: |
-      {
-        "postgres": {
-          "host": "localhost",
-          "user": "semaphore",
-          "pass": "${semaphore_db_password}",
-          "name": "semaphore",
-          "options": {
-            "sslmode": "disable"
-          }
-        },
-        "dialect": "postgres",
-        "tmp_path": "/tmp/semaphore",
-        "port": "3000",
-        "cookie_hash": "${semaphore_cookie_hash}",
-        "cookie_encryption": "${semaphore_cookie_encryption}",
-        "access_key_encryption": "${semaphore_access_key_encryption}",
-        "ansible": {
-          "host": "127.0.0.1",
-          "connection": "local"
-        }
-      }
+      [Service]
+      EnvironmentFile=/etc/environment
 
   # Semaphore systemd service
   - path: /etc/systemd/system/semaphore.service
@@ -136,6 +143,8 @@ write_files:
       [Service]
       Type=simple
       User=semaphore
+      AmbientCapabilities=CAP_NET_BIND_SERVICE
+      CapabilityBoundingSet=CAP_NET_BIND_SERVICE
       WorkingDirectory=/var/lib/semaphore
       ExecStart=/bin/sh -c 'SEMAPHORE_PROJECT_SSH_KEY="$$(cat /var/lib/semaphore/ssh-key.json)" || exit 1; export SEMAPHORE_PROJECT_SSH_KEY; exec /usr/bin/semaphore service --config /etc/semaphore/config.json'
       Restart=always
@@ -190,11 +199,14 @@ runcmd:
   - sudo -u postgres psql -d semaphore -c "GRANT ALL PRIVILEGES ON SCHEMA public TO semaphore;"
 
   # Set proper permissions
-  - chown semaphore /etc/semaphore/config.json
+  - chown root:semaphore /etc/semaphore/config.json
+  - chmod 0640 /etc/semaphore/config.json
 
   # Download and install Semaphore
   - cd /tmp && wget https://github.com/semaphoreui/semaphore/releases/download/v${semaphore_version}/semaphore_${semaphore_version}_linux_amd64.deb
   - dpkg -i /tmp/semaphore_${semaphore_version}_linux_amd64.deb
+
+  - /usr/local/sbin/semaphore-setup-tls
 
   # Initialize the database and import the project before starting Semaphore
   - |

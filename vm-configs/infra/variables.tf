@@ -23,7 +23,17 @@ variable "ssh_public_key" {
 variable "semaphore_version" {
   type        = string
   description = "Semaphore version to install"
-  default     = "2.10.1"
+  default     = "2.20.23"
+}
+
+variable "ansible_oidc" {
+  type = object({
+    host          = string
+    callback_path = string
+    oidc_secret   = string
+  })
+  description = "Authentik ansible application inputs, independent of provider resources."
+  sensitive   = true
 }
 
 variable "semaphore_admin_password" {

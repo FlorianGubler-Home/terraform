@@ -32,6 +32,11 @@ authentik_applications = {
     callback_path = "/login/generic_oauth"
     oidc_secret   = "REPLACE_WITH_DISTINCT_RANDOM_PROD_GRAFANA_SECRET"
   }
+  ansible = {
+    host          = "ansible.local.floriangubler.ch"
+    callback_path = "/api/auth/oidc/authentik/redirect/"
+    oidc_secret   = "REPLACE_WITH_DISTINCT_RANDOM_SEMAPHORE_SECRET"
+  }
 }
 
 authentik_users = {
@@ -43,9 +48,21 @@ authentik_users = {
 }
 ```
 
-Generate the token and each distinct OIDC secret with a secure random generator, using at least 32 letters, digits, underscores or hyphens. The previous `authentik_oidc_secrets` input is replaced by `authentik_applications`. Each lowercase-hyphenated application slug determines its client ID (`flohome-<slug>`) and admin/viewer groups. The four slugs above are required by the existing Argo CD and Grafana chart settings.
+Generate the token and each distinct OIDC secret with a secure random generator, using at least 32 letters, digits, underscores or hyphens. The previous `authentik_oidc_secrets` input is replaced by `authentik_applications`. Each lowercase-hyphenated application slug determines its client ID (`flohome-<slug>`) and admin/viewer groups. All five slugs above are needed: the Argo CD/Grafana charts select their four clients, and Terraform validates the Semaphore host and exact callback path, including its trailing slash.
 
-Terraform manages applications, OAuth providers, admin/viewer groups and access bindings through the Authentik API. Changing `authentik_applications` updates those resources without changing VM cloud-init. Removing an application deletes these resources; rotate the matching Kubernetes Sealed Secret when changing its client secret.
+## Semaphore login and TLS
+
+Fresh management VMs use Semaphore `2.20.23` by default, with native HTTPS at `https://ansible.local.floriangubler.ch` and Authentik OIDC. Remove an older `semaphore_version` override or set it to `2.20.23`; future overrides must support the configured TLS/OIDC options and bootstrap CLI. The stable release uses per-template Ansible home directories rather than relying on a shared Galaxy cache. The existing project import and local administrator creation remain enabled.
+
+Certbot uses the existing `authentik_cloudflare_token` for DNS-01 issuance for both Authentik and Semaphore. The token must have DNS edit access to the matching Cloudflare zone. Only the Semaphore application input is passed into management cloud-init; no Authentik resource outputs are fed back into VM creation. OIDC discovery occurs at login, after Terraform creates the provider and application.
+
+The local `admin` account remains available for break-glass recovery. Grant `ansible-admin` or `ansible-viewer` in Authentik to allow SSO, then assign Semaphore project roles manually after the user's first login. These Authentik group names do not automatically grant Semaphore roles; group-to-project-role mapping requires Semaphore Enterprise.
+
+These are **fresh-install cloud-init settings**, not an existing-VM migration. Template, DNS and firewall changes do not update running guests automatically; VM replacement can destroy the Semaphore database and project history. No live migration or replacement is performed by editing these files. See [operations](../docs/operations.md#semaphore-login-and-certificates) for certificate and login checks.
+
+## Authentik resource lifecycle
+
+Terraform manages applications, OAuth providers, admin/viewer groups and access bindings through the Authentik API. Argo CD/Grafana application changes do not change VM cloud-init; the Semaphore application's inputs are also rendered into management cloud-init, so changing its secret changes that snippet and does not rotate it on a running VM. Removing an application deletes its Authentik resources; rotate the matching Kubernetes Sealed Secret when changing an Argo CD/Grafana client secret.
 
 The API token is bootstrapped only on a fresh Authentik database. For an existing installation, create an API token in Authentik with permissions to manage applications, OAuth providers, groups, policy bindings and users, and to read flows, scope mappings and certificates. Set `authentik_api_token` to that token before applying. For a new VM, the same input is used for automatic `akadmin` token bootstrap; protect it like an administrator credential.
 
