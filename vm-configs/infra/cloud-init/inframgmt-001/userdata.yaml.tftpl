@@ -140,6 +140,7 @@ write_files:
       ExecStart=/bin/sh -c 'SEMAPHORE_PROJECT_SSH_KEY="$$(cat /var/lib/semaphore/ssh-key.json)" || exit 1; export SEMAPHORE_PROJECT_SSH_KEY; exec /usr/bin/semaphore service --config /etc/semaphore/config.json'
       Restart=always
       RestartSec=10
+      EnvironmentFile=/etc/environment
       Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
       Environment="HOME=/home/semaphore"
       Environment="ANSIBLE_CONFIG=/etc/ansible/ansible.cfg"
