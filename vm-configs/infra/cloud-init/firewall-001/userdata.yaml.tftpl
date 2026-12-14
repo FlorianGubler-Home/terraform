@@ -61,8 +61,6 @@ write_files:
 
 # Run commands to set up NAT rules and apply network config
 runcmd:
-  - systemctl enable qemu-guest-agent
-  - systemctl start qemu-guest-agent
   # ===== Network Forwarding and NAT Rules =====
 
   # Enable IP forwarding for inter-zone routing
@@ -196,6 +194,9 @@ runcmd:
 
   # Persist iptables rules across reboots
   - netfilter-persistent save
+
+  # Enable and start qemu-guest-agent
+  - systemctl enable --now qemu-guest-agent
 
 # Final message
 final_message: "Firewall booted successfully. Instance uptime: $UPTIME seconds"

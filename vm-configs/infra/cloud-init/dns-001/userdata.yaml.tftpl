@@ -99,6 +99,6 @@ write_files:
 runcmd:
   - dnsmasq --test
   - systemctl enable --now nftables
-  - systemctl enable --now qemu-guest-agent
   - systemctl enable dnsmasq
   - systemctl restart dnsmasq
+  - systemctl enable --now qemu-guest-agent

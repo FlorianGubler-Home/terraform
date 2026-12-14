@@ -131,10 +131,9 @@ write_files:
 
 # Run commands
 runcmd:
-  - systemctl enable qemu-guest-agent
-  - systemctl start qemu-guest-agent
   - systemctl enable squid
   - systemctl start squid
+  - systemctl enable --now qemu-guest-agent
 
 # Final message
 final_message: "Proxy booted successfully. Instance uptime: $UPTIME seconds"
