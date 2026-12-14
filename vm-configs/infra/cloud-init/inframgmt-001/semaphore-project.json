@@ -1,9 +1,9 @@
 {
   "environments": [
     {
-      "env": "{}",
+      "env": "{\"http_proxy\":\"http://proxy-001.local.floriangubler.ch:3128\",\"https_proxy\":\"http://proxy-001.local.floriangubler.ch:3128\",\"no_proxy\":\"localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.local.floriangubler.ch\"}",
       "json": "{}",
-      "name": "Empty"
+      "name": "Default"
     }
   ],
   "integration_aliases": [],
@@ -50,7 +50,7 @@
       "app": "ansible",
       "arguments": "[]",
       "autorun": false,
-      "environment": "Empty",
+      "environment": "Default",
       "inventory": "Flo@Home",
       "name": "Github Runner Setup",
       "playbook": "playbooks/github-runner-setup.yml",
@@ -88,7 +88,7 @@
       "app": "ansible",
       "arguments": "[]",
       "autorun": false,
-      "environment": "Empty",
+      "environment": "Default",
       "inventory": "Flo@Home",
       "name": "K8S Setup",
       "playbook": "playbooks/k8s-setup.yml",
