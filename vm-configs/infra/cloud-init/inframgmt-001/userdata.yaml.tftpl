@@ -169,8 +169,6 @@ runcmd:
   - export HTTP_PROXY=http://proxy-001.local.floriangubler.ch:3128
   - export HTTPS_PROXY=http://proxy-001.local.floriangubler.ch:3128
   - export no_proxy=localhost,127.0.0.1,10.0.0.0/8,192.168.0.0/16,.local.floriangubler.ch
-  - systemctl enable qemu-guest-agent
-  - systemctl start qemu-guest-agent
 
   # Configure git proxy
   - git config --system http.proxy http://proxy-001.local.floriangubler.ch:3128
@@ -215,6 +213,8 @@ runcmd:
     sudo -u semaphore /usr/bin/semaphore user add --email "admin@flo-home.local" --name "Admin User" --login "admin" --password "${semaphore_admin_password}" --admin --config /etc/semaphore/config.json
     sudo -u semaphore /usr/bin/semaphore project import --file /var/lib/semaphore/semaphore-project.json --config /etc/semaphore/config.json
     systemctl daemon-reload
+    systemctl enable semaphore
+    systemctl start semaphore
   - systemctl enable --now qemu-guest-agent
 
 # Final message
